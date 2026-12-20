@@ -56,12 +56,13 @@ const contact = {
   bellen: { href: bedrijf && bedrijf.telefoon && 'tel:' + telLink(bedrijf.telefoon), volgt: 'Het telefoonnummer volgt nog.' }
 };
 let toastKlok;
-balk.querySelectorAll('[data-contact]').forEach(knop => {
+document.querySelectorAll('[data-contact]').forEach(knop => {
   const { href, volgt } = contact[knop.dataset.contact];
   if (href) {
     const a = document.createElement('a');
     a.href = href; a.dataset.contact = knop.dataset.contact; a.innerHTML = knop.innerHTML;
     if (href.startsWith('https')) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.className = knop.className;
     knop.replaceWith(a);
   } else knop.addEventListener('click', () => {
     clearTimeout(toastKlok);
@@ -69,6 +70,24 @@ balk.querySelectorAll('[data-contact]').forEach(knop => {
     toastKlok = setTimeout(() => { $('toast').textContent = ''; }, 6000);
   });
 });
+// --- Mobiel menu ---
+const menu = $('menu'), menuKnop = $('menuKnop');
+function zetMenu(open) {
+  menu.classList.toggle('open', open);
+  menuKnop.setAttribute('aria-expanded', open);
+}
+const menuOpen = () => menu.classList.contains('open');
+menuKnop.addEventListener('click', () => zetMenu(!menuOpen()));
+menu.addEventListener('click', e => { if (e.target.closest('a')) zetMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) { zetMenu(false); menuKnop.focus(); } });
+document.addEventListener('click', e => { if (menuOpen() && !e.target.closest('nav')) zetMenu(false); });
+document.addEventListener('focusin', e => { if (menuOpen() && !e.target.closest('nav')) zetMenu(false); });
+smal.addEventListener('change', () => zetMenu(false));
+
+// Alleen de hoofdpagina heeft projecten en een aanvraagformulier.
+if ($('bookForm')) startHoofdpagina();
+
+function startHoofdpagina() {
 // De balk schuift weg zolang de verstuurknop in beeld is, zodat hij die nooit afdekt
 new IntersectionObserver(es => {
   const inBeeld = es[es.length - 1].isIntersecting;
@@ -123,20 +142,6 @@ function doeVoor() {
 }
 new IntersectionObserver(es => { if (es[es.length - 1].isIntersecting) doeVoor(); }, { threshold: .6 }).observe(vergelijk);
 
-// --- Mobiel menu ---
-const menu = $('menu'), menuKnop = $('menuKnop');
-function zetMenu(open) {
-  menu.classList.toggle('open', open);
-  menuKnop.setAttribute('aria-expanded', open);
-}
-const menuOpen = () => menu.classList.contains('open');
-menuKnop.addEventListener('click', () => zetMenu(!menuOpen()));
-menu.addEventListener('click', e => { if (e.target.closest('a')) zetMenu(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) { zetMenu(false); menuKnop.focus(); } });
-document.addEventListener('click', e => { if (menuOpen() && !e.target.closest('nav')) zetMenu(false); });
-document.addEventListener('focusin', e => { if (menuOpen() && !e.target.closest('nav')) zetMenu(false); });
-smal.addEventListener('change', () => zetMenu(false));
-
 // --- Projecten: op de telefoon een veegbare rij, ook met pijltjestoetsen ---
 const rij = $('projects'), smalTelefoon = matchMedia('(max-width: 640px)');
 function zetRij() {
@@ -184,11 +189,11 @@ async function verstuurAanvraag(aanvraag) {
 
 // --- Aanvraagformulier ---
 const keuzes = {
-  klus: ['Nieuwbouw','Verbouw','Renovatie','Kozijnen','Daken','Maatwerk'],
+  klus: ['Nieuwbouw','Verbouw','Renovatie','Kozijnen','Daken','Maatwerk','Andere klus'],
   wanneer: ['Zo snel mogelijk','Binnen een maand','In overleg'],
   dagdeel: ['Ochtend','Middag','Geen voorkeur']
 };
-const begin = { klus: 'Nieuwbouw', wanneer: 'In overleg', dagdeel: 'Geen voorkeur' };
+const begin = { klus: '', wanneer: 'In overleg', dagdeel: 'Geen voorkeur' };
 let pick;
 const label = () => [pick.klus, pick.wanneer.toLowerCase(), pick.dagdeel === 'Geen voorkeur' ? '' : 'voorkeur ' + pick.dagdeel.toLowerCase()].filter(Boolean).join(' · ');
 
@@ -202,6 +207,7 @@ function vulKeuzes() { // zet alle keuzeknoppen (opnieuw) op de beginstand
       b.setAttribute('aria-pressed', pick[g] === v);
       b.addEventListener('click', () => {
         pick[g] = v;
+        if (g === 'klus') $('klus-fout').textContent = '';
         box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
         $('summary').textContent = label();
       });
@@ -282,6 +288,11 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   if ($('verstuur').disabled) return;
   $('verzendFout').textContent = '';
+  if (!pick.klus) {
+    $('klus-fout').textContent = 'Kies eerst het soort klus. Staat uw klus er niet bij? Kies dan Andere klus.';
+    form.querySelector('[data-group="klus"] button').focus();
+    return;
+  }
   const fouten = Object.keys(controles).filter(naam => !controleer(naam));
   if (fouten.length) {
     meld(`Nog niet compleet. ${fouten.map(n => $(n + '-fout').textContent).join(' ')}`);
@@ -318,6 +329,7 @@ $('again').addEventListener('click', () => {
   form.reset(); wisFotos(); vulKeuzes();
   meld('Het formulier is leeg. U kunt opnieuw beginnen.');
   form.hidden = false; done.hidden = true;
-  form.querySelector('button').focus({ preventScroll: true });
+  form.querySelector('[data-group="klus"] button').focus({ preventScroll: true });
   $('aanvraag').scrollIntoView();
 });
+}

@@ -51,19 +51,19 @@
   </div>
 </header>
 
-<div class="marquee" aria-hidden="true">
-  <div class="marq"><span>Nieuwbouw ✦ Verbouw ✦ Renovatie ✦ Kozijnen ✦ Daken ✦ Maatwerk ✦</span><span>Nieuwbouw ✦ Verbouw ✦ Renovatie ✦ Kozijnen ✦ Daken ✦ Maatwerk ✦</span><span>Nieuwbouw ✦ Verbouw ✦ Renovatie ✦ Kozijnen ✦ Daken ✦ Maatwerk ✦</span><span>Nieuwbouw ✦ Verbouw ✦ Renovatie ✦ Kozijnen ✦ Daken ✦ Maatwerk ✦</span><span>Nieuwbouw ✦ Verbouw ✦ Renovatie ✦ Kozijnen ✦ Daken ✦ Maatwerk ✦</span><span>Nieuwbouw ✦ Verbouw ✦ Renovatie ✦ Kozijnen ✦ Daken ✦ Maatwerk ✦</span></div>
+<div class="marquee">
+  <div class="marq"><a href="diensten/nieuwbouw.html">Nieuwbouw</a> ✦ <a href="diensten/verbouw.html">Verbouw</a> ✦ <a href="diensten/renovatie.html">Renovatie</a> ✦ <a href="diensten/kozijnen.html">Kozijnen</a> ✦ <a href="diensten/daken.html">Daken</a> ✦ <a href="diensten/maatwerk.html">Maatwerk</a></div>
 </div>
 
 <section id="diensten" class="wrap">
   <div class="rv"><p class="eyebrow">WAT IK DOE</p><h2 class="h2">Van nieuwbouw<br><span class="koperkleur">tot maatwerk.</span></h2></div>
   <div class="grid services">
-    <div class="svc rv"><span>01</span><h3>Nieuwbouw</h3><p>Timmerwerk voor nieuwbouw, van houtconstructie tot afwerking.</p></div>
-    <div class="svc rv"><span>02</span><h3>Verbouw</h3><p>Uw woning anders indelen of uitbreiden, met het timmerwerk dat daarbij hoort.</p></div>
-    <div class="svc rv"><span>03</span><h3>Renovatie</h3><p>Bestaand houtwerk herstellen of vernieuwen, binnen en buiten.</p></div>
-    <div class="svc rv"><span>04</span><h3>Kozijnen</h3><p>Kozijnen, ramen en deuren plaatsen of vervangen.</p></div>
-    <div class="svc rv"><span>05</span><h3>Daken</h3><p>Dakconstructies en timmerwerk aan het dak.</p></div>
-    <div class="svc rv"><span>06</span><h3>Maatwerk</h3><p>Kasten, trappen en ander timmerwerk, precies op maat gemaakt.</p></div>
+    <a class="svc rv" href="diensten/nieuwbouw.html"><span>01</span><h3>Nieuwbouw</h3><p>Timmerwerk voor nieuwbouw, van houtconstructie tot afwerking.</p></a>
+    <a class="svc rv" href="diensten/verbouw.html"><span>02</span><h3>Verbouw</h3><p>Uw woning anders indelen of uitbreiden, met het timmerwerk dat daarbij hoort.</p></a>
+    <a class="svc rv" href="diensten/renovatie.html"><span>03</span><h3>Renovatie</h3><p>Bestaand houtwerk herstellen of vernieuwen, binnen en buiten.</p></a>
+    <a class="svc rv" href="diensten/kozijnen.html"><span>04</span><h3>Kozijnen</h3><p>Kozijnen, ramen en deuren plaatsen of vervangen.</p></a>
+    <a class="svc rv" href="diensten/daken.html"><span>05</span><h3>Daken</h3><p>Dakconstructies en timmerwerk aan het dak.</p></a>
+    <a class="svc rv" href="diensten/maatwerk.html"><span>06</span><h3>Maatwerk</h3><p>Kasten, trappen en ander timmerwerk, precies op maat gemaakt.</p></a>
   </div>
 </section>
 
@@ -125,7 +125,17 @@
   <div class="booking">
     <p class="geen-js">Voor dit aanvraagformulier is JavaScript nodig. Mijn contactgegevens staan onder aan deze pagina.</p>
     <form id="bookForm" novalidate>
-      <div class="step"><h3 id="k1">1 · Wat voor klus?</h3><div class="choices" data-group="klus" role="group" aria-labelledby="k1"></div></div>
+      <div class="demo" id="demoTekst">
+        <p>Voorbeeldversie: er wordt nog niets verstuurd.</p>
+        <div class="choices">
+          <button type="button" class="btn sm" data-contact="bellen">Bellen</button>
+          <button type="button" class="btn sm ghost" data-contact="whatsapp">WhatsApp</button>
+        </div>
+      </div>
+      <div class="step"><h3 id="k1">1 · Wat voor klus?</h3>
+        <div class="choices" data-group="klus" role="group" aria-labelledby="k1" aria-describedby="klus-fout"></div>
+        <p class="fout" id="klus-fout" role="alert"></p>
+      </div>
       <div class="step"><h3><label for="omschrijving">2 · Wat moet er gebeuren?</label></h3>
         <div class="veld"><textarea id="omschrijving" name="omschrijving" rows="4" maxlength="1000" required aria-describedby="omschrijving-fout" placeholder="Bijvoorbeeld: het kozijn aan de voorkant is verrot en moet vervangen worden."></textarea><p class="fout" id="omschrijving-fout"></p></div>
       </div>
@@ -148,7 +158,7 @@
         </div>
       </div>
       <div class="confirm" id="bevestig">
-        <div><p class="samenvatting">Uw aanvraag: <span id="summary"></span></p><p class="demo" id="demoTekst">Voorbeeldversie: er wordt nog niets verstuurd.</p></div>
+        <div><p class="samenvatting">Uw aanvraag: <span id="summary"></span></p></div>
         <button type="submit" class="btn" id="verstuur">Aanvraag versturen →</button>
       </div>
       <p class="fout" id="verzendFout" role="alert"></p>
